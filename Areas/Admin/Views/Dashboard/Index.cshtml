@@ -1,0 +1,151 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h3 mb-0"><i class="bi bi-speedometer2"></i> Dashboard</h1>
+        <p class="text-muted">Welcome to your admin panel</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card bg-primary text-white">
+            <div class="stat-icon">
+                <i class="bi bi-folder"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@Model.TotalProjects</h3>
+                <p>Projects</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card bg-success text-white">
+            <div class="stat-icon">
+                <i class="bi bi-star"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@Model.TotalSkills</h3>
+                <p>Skills</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card bg-warning text-white">
+            <div class="stat-icon">
+                <i class="bi bi-award"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@Model.TotalCertificates</h3>
+                <p>Certificates</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card bg-info text-white">
+            <div class="stat-icon">
+                <i class="bi bi-mortarboard"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@Model.TotalEducation</h3>
+                <p>Education</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    @if (!Model.HasProfile)
+                    {
+                        <a asp-controller="Profile" asp-action="Edit" class="btn btn-primary">
+                            <i class="bi bi-person-plus"></i> Create Profile
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Profile" asp-action="Edit" class="btn btn-outline-primary">
+                            <i class="bi bi-pencil"></i> Edit Profile
+                        </a>
+                    }
+                    <a asp-controller="Projects" asp-action="Create" class="btn btn-outline-success">
+                        <i class="bi bi-plus-circle"></i> Add Project
+                    </a>
+                    <a asp-controller="Skills" asp-action="Create" class="btn btn-outline-info">
+                        <i class="bi bi-star"></i> Add Skill
+                    </a>
+                    <a asp-controller="Certificates" asp-action="Create" class="btn btn-outline-warning">
+                        <i class="bi bi-award"></i> Add Certificate
+                    </a>
+                    <a asp-controller="Education" asp-action="Create" class="btn btn-outline-secondary">
+                        <i class="bi bi-mortarboard"></i> Add Education
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Projects -->
+@if (Model.RecentProjects.Any())
+{
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Projects</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Technologies</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var project in Model.RecentProjects)
+                                {
+                                    <tr>
+                                        <td><strong>@project.Name</strong></td>
+                                        <td><span class="badge bg-primary">@project.Category</span></td>
+                                        <td>
+                                            @foreach (var tech in project.Technologies.Split(',', StringSplitOptions.TrimEntries).Take(3))
+                                            {
+                                                <span class="badge bg-secondary me-1">@tech</span>
+                                            }
+                                        </td>
+                                        <td>@project.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                        <td>
+                                            <a asp-controller="Projects" asp-action="Edit" asp-route-id="@project.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <a asp-controller="Projects" asp-action="Index" class="btn btn-primary mt-3">
+                        View All Projects <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

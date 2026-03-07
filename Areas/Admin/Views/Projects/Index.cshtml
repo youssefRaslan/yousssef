@@ -1,0 +1,145 @@
+@model IEnumerable<Project>
+@{
+    ViewData["Title"] = "Projects";
+}
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h1 class="h3 mb-0"><i class="bi bi-folder"></i> Projects</h1>
+        <p class="text-muted">Manage your portfolio projects</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add New Project
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                @if (!Model.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                        <p class="text-muted mt-3">No projects yet. Start by adding your first project!</p>
+                        <a asp-action="Create" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Add Project
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Technologies</th>
+                                    <th>Links</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var project in Model)
+                                {
+                                    var primaryImage = project.Images.FirstOrDefault(i => i.IsPrimary)?.ImagePath 
+                                        ?? project.Images.FirstOrDefault()?.ImagePath;
+
+                                    <tr>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(primaryImage))
+                                            {
+                                                <img src="@primaryImage" alt="@project.Name" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="bg-secondary" style="width: 60px; height: 60px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                                    <i class="bi bi-image text-white"></i>
+                                                </div>
+                                            }
+                                        </td>
+                                        <td><strong>@project.Name</strong></td>
+                                        <td><span class="badge bg-primary">@project.Category</span></td>
+                                        <td>
+                                            @foreach (var tech in project.Technologies.Split(',', StringSplitOptions.TrimEntries).Take(3))
+                                            {
+                                                <span class="badge bg-secondary me-1">@tech</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(project.GitHubLink))
+                                            {
+                                                <a href="@project.GitHubLink" target="_blank" class="btn btn-sm btn-outline-dark me-1" title="GitHub">
+                                                    <i class="bi bi-github"></i>
+                                                </a>
+                                            }
+                                            @if (!string.IsNullOrEmpty(project.LiveDemoLink))
+                                            {
+                                                <a href="@project.LiveDemoLink" target="_blank" class="btn btn-sm btn-outline-success" title="Live Demo">
+                                                    <i class="bi bi-box-arrow-up-right"></i>
+                                                </a>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-action="Edit" asp-route-id="@project.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger delete-btn" data-id="@project.Id" data-name="@project.Name">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const id = this.dataset.id;
+                const name = this.dataset.name;
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: `Do you want to delete "${name}"?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = '@Url.Action("Delete")';
+                        
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'id';
+                        input.value = id;
+                        form.appendChild(input);
+
+                        const token = document.querySelector('input[name="__RequestVerificationToken"]');
+                        if (token) {
+                            form.appendChild(token.cloneNode());
+                        }
+
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}

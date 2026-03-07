@@ -1,0 +1,144 @@
+@model IEnumerable<Certificate>
+@{
+    ViewData["Title"] = "Certificates & Awards";
+}
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h1 class="h3 mb-0"><i class="bi bi-award"></i> Certificates & Awards</h1>
+        <p class="text-muted">Manage your professional certifications and awards</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add New Certificate
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                @if (!Model.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                        <p class="text-muted mt-3">No certificates yet!</p>
+                        <a asp-action="Create" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Add Certificate
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Title</th>
+                                    <th>Issuer</th>
+                                    <th>Issue Date</th>
+                                    <th>Verification URL</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var cert in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(cert.CertificateImage))
+                                            {
+                                                <img src="@cert.CertificateImage" alt="@cert.Title" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" />
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-image" style="font-size: 2rem; color: #ccc;"></i>
+                                            }
+                                        </td>
+                                        <td><strong>@cert.Title</strong></td>
+                                        <td>@cert.Issuer</td>
+                                        <td>@cert.IssueDate.ToString("MMM yyyy")</td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(cert.VerificationUrl))
+                                            {
+                                                <a href="@cert.VerificationUrl" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-link-45deg"></i> View
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">N/A</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-action="Edit" asp-route-id="@cert.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger delete-btn" data-id="@cert.Id" data-name="@cert.Title">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const id = this.dataset.id;
+                const name = this.dataset.name;
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: `Do you want to delete "${name}"?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = '@Url.Action("Delete")';
+
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'id';
+                        input.value = id;
+                        form.appendChild(input);
+
+                        const token = document.querySelector('input[name="__RequestVerificationToken"]');
+                        if (token) {
+                            form.appendChild(token.cloneNode());
+                        }
+
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}
+                            form.appendChild(token.cloneNode());
+                        }
+
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}
