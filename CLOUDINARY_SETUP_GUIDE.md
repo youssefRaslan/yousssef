@@ -19,8 +19,7 @@ Your portfolio is **already set up** with Cloudinary using your credentials:
 ```json
 "CloudinarySettings": {
   "CloudName": "ddexoly80",
-  "ApiKey": "545458641564694",
-  "ApiSecret": "9YR-dXJtMLPlFojb2TAjajj_ViY"
+ 
 }
 ```
 
