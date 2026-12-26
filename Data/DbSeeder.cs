@@ -32,7 +32,7 @@ namespace yousssef.Data
                     FullName = "Youssef Raslan"
                 };
 
-                var result = await userManager.CreateAsync(adminUser, "LoooL134@");
+                var result = await userManager.CreateAsync(adminUser, "");
 
                 if (result.Succeeded)
                 {
